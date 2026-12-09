@@ -46,7 +46,9 @@ func (f *GetInventoryItemData) Process(ctx context.Context, _ runtime.Stream, va
 }
 
 // MakeGetInventoryItemData is instantiated once at application startup via its maker function.
-func MakeGetInventoryItemData(ctx context.Context, env environment.ServiceEnvironment) (*GetInventoryItemData, error) {
+type GetInventoryItemDataDependencies struct{}
+
+func MakeGetInventoryItemData(ctx context.Context, env environment.ServiceEnvironment, _ *GetInventoryItemDataDependencies) (*GetInventoryItemData, error) {
 	return &GetInventoryItemData{
 		stock: map[string]*atomic.Int64{
 			"SKU-001": atomicInt64(100),

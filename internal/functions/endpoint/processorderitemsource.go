@@ -67,6 +67,8 @@ func (ep *ProcessOrderItemSource) EndRequest(_ context.Context, _ datasourcegrpc
 }
 
 // MakeProcessOrderItemSource implements the handler for the ProcessOrderItemSource gRPC source endpoint.
-func MakeProcessOrderItemSource(ctx context.Context, env environment.ServiceEnvironment) (*ProcessOrderItemSource, error) {
+type ProcessOrderItemSourceDependencies struct{}
+
+func MakeProcessOrderItemSource(ctx context.Context, env environment.ServiceEnvironment, _ *ProcessOrderItemSourceDependencies) (*ProcessOrderItemSource, error) {
 	return &ProcessOrderItemSource{}, nil
 }

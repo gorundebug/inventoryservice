@@ -51,18 +51,18 @@ func (makers *serviceMakers) initMakers(ctx context.Context) error {
 
 	if makers.inventoryItemGetInventoryItemDataMaker == nil {
 		makers.inventoryItemGetInventoryItemDataMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*inventoryItem.GetInventoryItemData, error) {
-			return inventoryItem.MakeGetInventoryItemData(ctx, env)
+			return inventoryItem.MakeGetInventoryItemData(ctx, env, nil)
 		}
 	}
 	if makers.inventoryItemGetInventoryItemErrorMaker == nil {
 		makers.inventoryItemGetInventoryItemErrorMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*inventoryItem.GetInventoryItemError, error) {
-			return inventoryItem.MakeGetInventoryItemError(ctx, env)
+			return inventoryItem.MakeGetInventoryItemError(ctx, env, nil)
 		}
 	}
 
 	if makers.endpointProcessOrderItemSourceMaker == nil {
 		makers.endpointProcessOrderItemSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.ProcessOrderItemSource, error) {
-			return endpoint.MakeProcessOrderItemSource(ctx, env)
+			return endpoint.MakeProcessOrderItemSource(ctx, env, nil)
 		}
 	}
 
