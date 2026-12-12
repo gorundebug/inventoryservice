@@ -2,6 +2,7 @@ package endpoint
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	datasourcegrpc "github.com/gorundebug/servicelib/datasource/grpc"
 	"github.com/gorundebug/servicelib/runtime"
@@ -69,6 +70,6 @@ func (ep *ProcessOrderItemSource) EndRequest(_ context.Context, _ datasourcegrpc
 // MakeProcessOrderItemSource implements the handler for the ProcessOrderItemSource gRPC source endpoint.
 type ProcessOrderItemSourceDependencies struct{}
 
-func MakeProcessOrderItemSource(ctx context.Context, env environment.ServiceEnvironment, _ *ProcessOrderItemSourceDependencies) (*ProcessOrderItemSource, error) {
+func MakeProcessOrderItemSource(ctx context.Context, cfg *runtimecfg.GrpcEndpointConfig, env environment.ServiceEnvironment, _ *ProcessOrderItemSourceDependencies) (*ProcessOrderItemSource, error) {
 	return &ProcessOrderItemSource{}, nil
 }

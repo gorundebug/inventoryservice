@@ -27,11 +27,11 @@ func (streams *serviceStreams) initStreams(ctx context.Context, cfg *config.Conf
 	if streams.processInventoryItem, err = transformation.Input[*types.OrderItem, *types.OrderItemResult, error](&cfg.Streams.ProcessInventoryItem, env); err != nil {
 		return err
 	}
-	if streams.getInventoryItemData, err = transformation.Process[*types.OrderItem, *types.OrderItemResult, *types2.InventoryFailure](&cfg.Streams.GetInventoryItemData, streams.processInventoryItem, functions.inventoryItemGetInventoryItemData); err != nil {
+	if streams.getInventoryItemData, err = transformation.Process[*types.OrderItem, *types.OrderItemResult, *types2.InventoryFailure](&cfg.Streams.GetInventoryItemData, streams.processInventoryItem, functions.getInventoryItemData); err != nil {
 		return err
 	}
 	streams.getInventoryItemError = streams.getInventoryItemData.GetErrorStream()
-	if streams.mapInventoryItemError, err = transformation.Map[*types2.InventoryFailure, *types.OrderItemResult](&cfg.Streams.MapInventoryItemError, streams.getInventoryItemError, functions.inventoryItemGetInventoryItemError); err != nil {
+	if streams.mapInventoryItemError, err = transformation.Map[*types2.InventoryFailure, *types.OrderItemResult](&cfg.Streams.MapInventoryItemError, streams.getInventoryItemError, functions.mapInventoryItemError); err != nil {
 		return err
 	}
 	if streams.mergeInventoryResult, err = transformation.Merge[*types.OrderItemResult](&cfg.Streams.MergeInventoryResult, streams.getInventoryItemData, streams.mapInventoryItemError); err != nil {

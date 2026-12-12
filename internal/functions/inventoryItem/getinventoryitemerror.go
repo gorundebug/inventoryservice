@@ -2,6 +2,7 @@ package inventoryItem
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -32,6 +33,6 @@ func (f *GetInventoryItemError) Map(ctx context.Context, _ runtime.Stream, value
 // shared mutable state here without external synchronization.
 type GetInventoryItemErrorDependencies struct{}
 
-func MakeGetInventoryItemError(ctx context.Context, env environment.ServiceEnvironment, _ *GetInventoryItemErrorDependencies) (*GetInventoryItemError, error) {
+func MakeGetInventoryItemError(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, _ *GetInventoryItemErrorDependencies) (*GetInventoryItemError, error) {
 	return &GetInventoryItemError{}, nil
 }

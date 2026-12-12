@@ -2,6 +2,7 @@ package inventoryItem
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 	"sync/atomic"
 
 	"github.com/gorundebug/servicelib/runtime"
@@ -48,7 +49,7 @@ func (f *GetInventoryItemData) Process(ctx context.Context, _ runtime.Stream, va
 // MakeGetInventoryItemData is instantiated once at application startup via its maker function.
 type GetInventoryItemDataDependencies struct{}
 
-func MakeGetInventoryItemData(ctx context.Context, env environment.ServiceEnvironment, _ *GetInventoryItemDataDependencies) (*GetInventoryItemData, error) {
+func MakeGetInventoryItemData(ctx context.Context, cfg *runtimecfg.ProcessStreamConfig, env environment.ServiceEnvironment, _ *GetInventoryItemDataDependencies) (*GetInventoryItemData, error) {
 	return &GetInventoryItemData{
 		stock: map[string]*atomic.Int64{
 			"SKU-001": atomicInt64(100),

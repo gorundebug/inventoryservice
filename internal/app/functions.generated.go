@@ -8,15 +8,16 @@ import (
 
 	"github.com/gorundebug/servicelib/runtime"
 
+	config "github.com/gorundebug/inventoryservice/internal/config"
 	endpoint "github.com/gorundebug/inventoryservice/internal/functions/endpoint"
 	inventoryItem "github.com/gorundebug/inventoryservice/internal/functions/inventoryItem"
 )
 
 type serviceFunctions struct {
-	inventoryItemGetInventoryItemData  *inventoryItem.GetInventoryItemData
-	inventoryItemGetInventoryItemError *inventoryItem.GetInventoryItemError
+	getInventoryItemData  *inventoryItem.GetInventoryItemData
+	mapInventoryItemError *inventoryItem.GetInventoryItemError
 
-	endpointProcessOrderItemSource *endpoint.ProcessOrderItemSource
+	processInventoryItem *endpoint.ProcessOrderItemSource
 }
 
 type makerTaskGroup interface{ Go(func() error) }
@@ -45,10 +46,10 @@ func (g *serviceMakerGroup) Go(task func() error) {
 
 func (g *serviceMakerGroup) Wait() error { return g.group.Wait() }
 
-func (functions *serviceFunctions) initFunctions(ctx context.Context, env runtime.RuntimeEnvironment, makers *serviceMakers) error {
+func (functions *serviceFunctions) initFunctions(ctx context.Context, cfg *config.Config, env runtime.RuntimeEnvironment, makers *serviceMakers) error {
 
 	eg, egCtx := newServiceMakerGroup(ctx)
-	functions.scheduleFunctions(eg, egCtx, env, makers)
+	functions.scheduleFunctions(eg, egCtx, cfg, env, makers)
 	if err := eg.Wait(); err != nil {
 		return err
 	}
@@ -56,30 +57,30 @@ func (functions *serviceFunctions) initFunctions(ctx context.Context, env runtim
 	return nil
 }
 
-func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx context.Context, env runtime.RuntimeEnvironment, makers *serviceMakers) {
+func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx context.Context, cfg *config.Config, env runtime.RuntimeEnvironment, makers *serviceMakers) {
 
 	eg := tasks
 	egCtx := ctx
 
-	if makers.inventoryItemGetInventoryItemDataMaker != nil {
+	if makers.getInventoryItemDataMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.inventoryItemGetInventoryItemData, err = makers.inventoryItemGetInventoryItemDataMaker(egCtx, env)
+			functions.getInventoryItemData, err = makers.getInventoryItemDataMaker(egCtx, &cfg.Streams.GetInventoryItemData, env)
 			return err
 		})
 	}
-	if makers.inventoryItemGetInventoryItemErrorMaker != nil {
+	if makers.mapInventoryItemErrorMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.inventoryItemGetInventoryItemError, err = makers.inventoryItemGetInventoryItemErrorMaker(egCtx, env)
+			functions.mapInventoryItemError, err = makers.mapInventoryItemErrorMaker(egCtx, &cfg.Streams.MapInventoryItemError, env)
 			return err
 		})
 	}
 
-	if makers.endpointProcessOrderItemSourceMaker != nil {
+	if makers.processInventoryItemMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.endpointProcessOrderItemSource, err = makers.endpointProcessOrderItemSourceMaker(egCtx, env)
+			functions.processInventoryItem, err = makers.processInventoryItemMaker(egCtx, &cfg.Endpoints.ProcessOrderItem, env)
 			return err
 		})
 	}

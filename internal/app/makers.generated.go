@@ -11,6 +11,7 @@ import (
 	"google.golang.org/grpc/stats"
 
 	"github.com/gorundebug/servicelib/runtime"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 	"github.com/gorundebug/servicelib/runtime/environment"
 
 	endpoint "github.com/gorundebug/inventoryservice/internal/functions/endpoint"
@@ -22,10 +23,10 @@ type serviceMakers struct {
 	httpServerMaker func(context.Context, runtime.RuntimeEnvironment) (*http.Server, error)
 	httpMuxMaker    func(context.Context, runtime.RuntimeEnvironment) (*http.ServeMux, error)
 
-	inventoryItemGetInventoryItemDataMaker  func(ctx context.Context, env environment.ServiceEnvironment) (*inventoryItem.GetInventoryItemData, error)
-	inventoryItemGetInventoryItemErrorMaker func(ctx context.Context, env environment.ServiceEnvironment) (*inventoryItem.GetInventoryItemError, error)
+	getInventoryItemDataMaker  func(ctx context.Context, cfg *runtimecfg.ProcessStreamConfig, env environment.ServiceEnvironment) (*inventoryItem.GetInventoryItemData, error)
+	mapInventoryItemErrorMaker func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*inventoryItem.GetInventoryItemError, error)
 
-	endpointProcessOrderItemSourceMaker func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.ProcessOrderItemSource, error)
+	processInventoryItemMaker func(ctx context.Context, cfg *runtimecfg.GrpcEndpointConfig, env environment.ServiceEnvironment) (*endpoint.ProcessOrderItemSource, error)
 }
 
 // A generated default injects no dependencies. When a maker declares any, only
@@ -61,29 +62,29 @@ func (makers *serviceMakers) initMakers(ctx context.Context) error {
 		}
 	}
 
-	if makers.inventoryItemGetInventoryItemDataMaker == nil {
-		makers.inventoryItemGetInventoryItemDataMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*inventoryItem.GetInventoryItemData, error) {
-			if err := requireNoDeclaredDependencies[inventoryItem.GetInventoryItemDataDependencies]("inventoryItemGetInventoryItemDataMaker uses the generated default, but GetInventoryItemDataDependencies declares fields that only application wiring can supply: install s.makers.inventoryItemGetInventoryItemDataMaker, or remove the declared fields"); err != nil {
+	if makers.getInventoryItemDataMaker == nil {
+		makers.getInventoryItemDataMaker = func(ctx context.Context, cfg *runtimecfg.ProcessStreamConfig, env environment.ServiceEnvironment) (*inventoryItem.GetInventoryItemData, error) {
+			if err := requireNoDeclaredDependencies[inventoryItem.GetInventoryItemDataDependencies]("getInventoryItemDataMaker uses the generated default, but GetInventoryItemDataDependencies declares fields that only application wiring can supply: install s.makers.getInventoryItemDataMaker, or remove the declared fields"); err != nil {
 				return nil, err
 			}
-			return inventoryItem.MakeGetInventoryItemData(ctx, env, nil)
+			return inventoryItem.MakeGetInventoryItemData(ctx, cfg, env, nil)
 		}
 	}
-	if makers.inventoryItemGetInventoryItemErrorMaker == nil {
-		makers.inventoryItemGetInventoryItemErrorMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*inventoryItem.GetInventoryItemError, error) {
-			if err := requireNoDeclaredDependencies[inventoryItem.GetInventoryItemErrorDependencies]("inventoryItemGetInventoryItemErrorMaker uses the generated default, but GetInventoryItemErrorDependencies declares fields that only application wiring can supply: install s.makers.inventoryItemGetInventoryItemErrorMaker, or remove the declared fields"); err != nil {
+	if makers.mapInventoryItemErrorMaker == nil {
+		makers.mapInventoryItemErrorMaker = func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*inventoryItem.GetInventoryItemError, error) {
+			if err := requireNoDeclaredDependencies[inventoryItem.GetInventoryItemErrorDependencies]("mapInventoryItemErrorMaker uses the generated default, but GetInventoryItemErrorDependencies declares fields that only application wiring can supply: install s.makers.mapInventoryItemErrorMaker, or remove the declared fields"); err != nil {
 				return nil, err
 			}
-			return inventoryItem.MakeGetInventoryItemError(ctx, env, nil)
+			return inventoryItem.MakeGetInventoryItemError(ctx, cfg, env, nil)
 		}
 	}
 
-	if makers.endpointProcessOrderItemSourceMaker == nil {
-		makers.endpointProcessOrderItemSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.ProcessOrderItemSource, error) {
-			if err := requireNoDeclaredDependencies[endpoint.ProcessOrderItemSourceDependencies]("endpointProcessOrderItemSourceMaker uses the generated default, but ProcessOrderItemSourceDependencies declares fields that only application wiring can supply: install s.makers.endpointProcessOrderItemSourceMaker, or remove the declared fields"); err != nil {
+	if makers.processInventoryItemMaker == nil {
+		makers.processInventoryItemMaker = func(ctx context.Context, cfg *runtimecfg.GrpcEndpointConfig, env environment.ServiceEnvironment) (*endpoint.ProcessOrderItemSource, error) {
+			if err := requireNoDeclaredDependencies[endpoint.ProcessOrderItemSourceDependencies]("processInventoryItemMaker uses the generated default, but ProcessOrderItemSourceDependencies declares fields that only application wiring can supply: install s.makers.processInventoryItemMaker, or remove the declared fields"); err != nil {
 				return nil, err
 			}
-			return endpoint.MakeProcessOrderItemSource(ctx, env, nil)
+			return endpoint.MakeProcessOrderItemSource(ctx, cfg, env, nil)
 		}
 	}
 

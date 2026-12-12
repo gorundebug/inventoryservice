@@ -26,7 +26,7 @@ type serviceEndpoints struct {
 func (endpoints *serviceEndpoints) initEndpoints(s *Service) error {
 	var err error
 
-	if endpoints.processOrderItem, endpoints.handlers.processOrderItem, err = endpoint.MakeEndpointConsumerProcessOrderItemSource(s.streams.processInventoryItem, s.functions.endpointProcessOrderItemSource); err != nil {
+	if endpoints.processOrderItem, endpoints.handlers.processOrderItem, err = endpoint.MakeEndpointConsumerProcessOrderItemSource(s.streams.processInventoryItem, s.functions.processInventoryItem); err != nil {
 		return err
 	}
 
