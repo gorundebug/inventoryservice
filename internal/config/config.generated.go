@@ -37,51 +37,65 @@ const (
 
 type Config struct {
 	Services struct {
-		InventoryService cfg.ServiceConfig `yaml:"inventoryService" mapstructure:"inventoryService"`
-	} `yaml:"services" mapstructure:"services"`
+		InventoryService cfg.ServiceConfig `yaml:"inventoryService" mapstructure:"inventoryService" json:"inventoryService"`
+	} `yaml:"services" mapstructure:"services" json:"services"`
 
 	Streams struct {
-		GetInventoryItemData  cfg.ProcessStreamConfig `yaml:"getInventoryItemData" mapstructure:"getInventoryItemData"`
-		MapInventoryItemError cfg.MapStreamConfig     `yaml:"mapInventoryItemError" mapstructure:"mapInventoryItemError"`
-		MergeInventoryResult  cfg.MergeStreamConfig   `yaml:"mergeInventoryResult" mapstructure:"mergeInventoryResult"`
-		ProcessInventoryItem  cfg.InputStreamConfig   `yaml:"processInventoryItem" mapstructure:"processInventoryItem"`
-	} `yaml:"streams" mapstructure:"streams"`
+		GetInventoryItemData  cfg.ProcessStreamConfig `yaml:"getInventoryItemData" mapstructure:"getInventoryItemData" json:"getInventoryItemData"`
+		MapInventoryItemError cfg.MapStreamConfig     `yaml:"mapInventoryItemError" mapstructure:"mapInventoryItemError" json:"mapInventoryItemError"`
+		MergeInventoryResult  cfg.MergeStreamConfig   `yaml:"mergeInventoryResult" mapstructure:"mergeInventoryResult" json:"mergeInventoryResult"`
+		ProcessInventoryItem  cfg.InputStreamConfig   `yaml:"processInventoryItem" mapstructure:"processInventoryItem" json:"processInventoryItem"`
+	} `yaml:"streams" mapstructure:"streams" json:"streams"`
 
 	DataConnectors struct {
-		InventoryServiceApi cfg.GrpcDataConnectorConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi"`
-	} `yaml:"dataConnectors" mapstructure:"dataConnectors"`
+		InventoryServiceApi cfg.GrpcDataConnectorConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi" json:"inventoryServiceApi"`
+	} `yaml:"dataConnectors" mapstructure:"dataConnectors" json:"dataConnectors"`
 
 	Endpoints struct {
-		ProcessOrderItem cfg.GrpcEndpointConfig `yaml:"processOrderItem" mapstructure:"processOrderItem"`
-	} `yaml:"endpoints" mapstructure:"endpoints"`
+		ProcessOrderItem cfg.GrpcEndpointConfig `yaml:"processOrderItem" mapstructure:"processOrderItem" json:"processOrderItem"`
+	} `yaml:"endpoints" mapstructure:"endpoints" json:"endpoints"`
 
 	Pools struct {
-		InventoryPriorityWorkers cfg.PoolConfig `yaml:"inventoryPriorityWorkers" mapstructure:"inventoryPriorityWorkers"`
-	} `yaml:"pools" mapstructure:"pools"`
+		InventoryPriorityWorkers cfg.PoolConfig `yaml:"inventoryPriorityWorkers" mapstructure:"inventoryPriorityWorkers" json:"inventoryPriorityWorkers"`
+	} `yaml:"pools" mapstructure:"pools" json:"pools"`
 
 	Links struct {
-		GetInventoryItemDataToMergeInventoryResult cfg.LinkConfig `yaml:"getInventoryItemDataToMergeInventoryResult" mapstructure:"getInventoryItemDataToMergeInventoryResult"`
-		ProcessInventoryItemToGetInventoryItemData cfg.LinkConfig `yaml:"processInventoryItemToGetInventoryItemData" mapstructure:"processInventoryItemToGetInventoryItemData"`
-	} `yaml:"links" mapstructure:"links"`
+		GetInventoryItemDataToMergeInventoryResult cfg.LinkConfig `yaml:"getInventoryItemDataToMergeInventoryResult" mapstructure:"getInventoryItemDataToMergeInventoryResult" json:"getInventoryItemDataToMergeInventoryResult"`
+		ProcessInventoryItemToGetInventoryItemData cfg.LinkConfig `yaml:"processInventoryItemToGetInventoryItemData" mapstructure:"processInventoryItemToGetInventoryItemData" json:"processInventoryItemToGetInventoryItemData"`
+	} `yaml:"links" mapstructure:"links" json:"links"`
 
 	Modules struct {
-		InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi"`
-		Model               cfg.ModuleConfig `yaml:"model" mapstructure:"model"`
-		OrderServiceApi     cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi"`
-	} `yaml:"modules" mapstructure:"modules"`
+		InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi" json:"inventoryServiceApi"`
+		Model               cfg.ModuleConfig `yaml:"model" mapstructure:"model" json:"model"`
+		OrderServiceApi     cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi" json:"orderServiceApi"`
+	} `yaml:"modules" mapstructure:"modules" json:"modules"`
 
 	Types struct {
-		InventoryFailure cfg.TypeConfig `yaml:"inventoryFailure" mapstructure:"inventoryFailure"`
-		OrderItem        cfg.TypeConfig `yaml:"orderItem" mapstructure:"orderItem"`
-		OrderItemResult  cfg.TypeConfig `yaml:"orderItemResult" mapstructure:"orderItemResult"`
-	} `yaml:"types" mapstructure:"types"`
+		InventoryFailure cfg.TypeConfig `yaml:"inventoryFailure" mapstructure:"inventoryFailure" json:"inventoryFailure"`
+		OrderItem        cfg.TypeConfig `yaml:"orderItem" mapstructure:"orderItem" json:"orderItem"`
+		OrderItemResult  cfg.TypeConfig `yaml:"orderItemResult" mapstructure:"orderItemResult" json:"orderItemResult"`
+	} `yaml:"types" mapstructure:"types" json:"types"`
 
-	Custom     CustomConfig           `yaml:",inline" mapstructure:",squash"`
-	Properties map[string]interface{} `yaml:",inline" mapstructure:",remain"`
+	Custom             CustomConfig `yaml:",inline" mapstructure:",squash" json:"custom"`
+	cfg.PropertyHolder `yaml:"-" mapstructure:"-" json:"-"`
 }
 
-func (c *Config) GetProperty(name string) interface{} {
-	return c.Properties[name]
+func (c *Config) UnmarshalJSON(data []byte) error {
+	type fields Config
+	return cfg.DecodeConfigurationJSON(data, (*fields)(c))
+}
+func (c Config) MarshalJSON() ([]byte, error) {
+	type fields Config
+	return cfg.EncodeConfigurationJSON(fields(c), c.Properties())
+}
+
+func (c *Config) UnmarshalYAML(unmarshal func(any) error) error {
+	type fields Config
+	return cfg.DecodeConfigurationYAML(unmarshal, (*fields)(c))
+}
+func (c Config) MarshalYAML() (any, error) {
+	type fields Config
+	return cfg.EncodeConfigurationYAML(fields(c), c.Properties())
 }
 
 func (c *Config) GetServices() []*cfg.ServiceConfig {
@@ -293,7 +307,7 @@ func (c *Config) applyInventoryServiceHttpPort() error {
 func MakeConfig() *Config {
 	return &Config{
 		Services: struct {
-			InventoryService cfg.ServiceConfig `yaml:"inventoryService" mapstructure:"inventoryService"`
+			InventoryService cfg.ServiceConfig `yaml:"inventoryService" mapstructure:"inventoryService" json:"inventoryService"`
 		}{
 			InventoryService: cfg.ServiceConfig{
 				ID:    inventoryServiceServiceID,
@@ -318,10 +332,10 @@ func MakeConfig() *Config {
 			},
 		},
 		Streams: struct {
-			GetInventoryItemData  cfg.ProcessStreamConfig `yaml:"getInventoryItemData" mapstructure:"getInventoryItemData"`
-			MapInventoryItemError cfg.MapStreamConfig     `yaml:"mapInventoryItemError" mapstructure:"mapInventoryItemError"`
-			MergeInventoryResult  cfg.MergeStreamConfig   `yaml:"mergeInventoryResult" mapstructure:"mergeInventoryResult"`
-			ProcessInventoryItem  cfg.InputStreamConfig   `yaml:"processInventoryItem" mapstructure:"processInventoryItem"`
+			GetInventoryItemData  cfg.ProcessStreamConfig `yaml:"getInventoryItemData" mapstructure:"getInventoryItemData" json:"getInventoryItemData"`
+			MapInventoryItemError cfg.MapStreamConfig     `yaml:"mapInventoryItemError" mapstructure:"mapInventoryItemError" json:"mapInventoryItemError"`
+			MergeInventoryResult  cfg.MergeStreamConfig   `yaml:"mergeInventoryResult" mapstructure:"mergeInventoryResult" json:"mergeInventoryResult"`
+			ProcessInventoryItem  cfg.InputStreamConfig   `yaml:"processInventoryItem" mapstructure:"processInventoryItem" json:"processInventoryItem"`
 		}{
 			GetInventoryItemData: cfg.ProcessStreamConfig{
 				ID:                  getInventoryItemDataStreamID,
@@ -372,7 +386,7 @@ func MakeConfig() *Config {
 			},
 		},
 		DataConnectors: struct {
-			InventoryServiceApi cfg.GrpcDataConnectorConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi"`
+			InventoryServiceApi cfg.GrpcDataConnectorConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi" json:"inventoryServiceApi"`
 		}{
 			InventoryServiceApi: cfg.GrpcDataConnectorConfig{
 				ID:               inventoryServiceApiConnectorID,
@@ -384,7 +398,7 @@ func MakeConfig() *Config {
 			},
 		},
 		Endpoints: struct {
-			ProcessOrderItem cfg.GrpcEndpointConfig `yaml:"processOrderItem" mapstructure:"processOrderItem"`
+			ProcessOrderItem cfg.GrpcEndpointConfig `yaml:"processOrderItem" mapstructure:"processOrderItem" json:"processOrderItem"`
 		}{
 			ProcessOrderItem: cfg.GrpcEndpointConfig{
 				ID:                  processOrderItemEndpointID,
@@ -398,7 +412,7 @@ func MakeConfig() *Config {
 			},
 		},
 		Pools: struct {
-			InventoryPriorityWorkers cfg.PoolConfig `yaml:"inventoryPriorityWorkers" mapstructure:"inventoryPriorityWorkers"`
+			InventoryPriorityWorkers cfg.PoolConfig `yaml:"inventoryPriorityWorkers" mapstructure:"inventoryPriorityWorkers" json:"inventoryPriorityWorkers"`
 		}{
 			InventoryPriorityWorkers: cfg.PoolConfig{
 				Name:           "Inventory Priority Workers",
@@ -406,28 +420,31 @@ func MakeConfig() *Config {
 			},
 		},
 		Links: struct {
-			GetInventoryItemDataToMergeInventoryResult cfg.LinkConfig `yaml:"getInventoryItemDataToMergeInventoryResult" mapstructure:"getInventoryItemDataToMergeInventoryResult"`
-			ProcessInventoryItemToGetInventoryItemData cfg.LinkConfig `yaml:"processInventoryItemToGetInventoryItemData" mapstructure:"processInventoryItemToGetInventoryItemData"`
+			GetInventoryItemDataToMergeInventoryResult cfg.LinkConfig `yaml:"getInventoryItemDataToMergeInventoryResult" mapstructure:"getInventoryItemDataToMergeInventoryResult" json:"getInventoryItemDataToMergeInventoryResult"`
+			ProcessInventoryItemToGetInventoryItemData cfg.LinkConfig `yaml:"processInventoryItemToGetInventoryItemData" mapstructure:"processInventoryItemToGetInventoryItemData" json:"processInventoryItemToGetInventoryItemData"`
 		}{
 			GetInventoryItemDataToMergeInventoryResult: cfg.LinkConfig{
 				From: getInventoryItemDataStreamID,
 				To:   mergeInventoryResultStreamID,
 				CallSemantics: &cfg.CallSemanticsGroup{
-					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
+					ParallelCall: &cfg.ParallelCallSemanticsConfig{},
 				},
 			},
 			ProcessInventoryItemToGetInventoryItemData: cfg.LinkConfig{
 				From: processInventoryItemStreamID,
 				To:   getInventoryItemDataStreamID,
 				CallSemantics: &cfg.CallSemanticsGroup{
-					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
+					PriorityTaskPool: &cfg.PriorityTaskPoolCallSemanticsConfig{
+						PoolName: "Inventory Priority Workers",
+						Priority: 10,
+					},
 				},
 			},
 		},
 		Modules: struct {
-			InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi"`
-			Model               cfg.ModuleConfig `yaml:"model" mapstructure:"model"`
-			OrderServiceApi     cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi"`
+			InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi" json:"inventoryServiceApi"`
+			Model               cfg.ModuleConfig `yaml:"model" mapstructure:"model" json:"model"`
+			OrderServiceApi     cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi" json:"orderServiceApi"`
 		}{
 			InventoryServiceApi: cfg.ModuleConfig{
 				Name: "inventory_service_api",
@@ -443,9 +460,9 @@ func MakeConfig() *Config {
 			},
 		},
 		Types: struct {
-			InventoryFailure cfg.TypeConfig `yaml:"inventoryFailure" mapstructure:"inventoryFailure"`
-			OrderItem        cfg.TypeConfig `yaml:"orderItem" mapstructure:"orderItem"`
-			OrderItemResult  cfg.TypeConfig `yaml:"orderItemResult" mapstructure:"orderItemResult"`
+			InventoryFailure cfg.TypeConfig `yaml:"inventoryFailure" mapstructure:"inventoryFailure" json:"inventoryFailure"`
+			OrderItem        cfg.TypeConfig `yaml:"orderItem" mapstructure:"orderItem" json:"orderItem"`
+			OrderItemResult  cfg.TypeConfig `yaml:"orderItemResult" mapstructure:"orderItemResult" json:"orderItemResult"`
 		}{
 			InventoryFailure: cfg.TypeConfig{
 				Name:             "InventoryFailure",

@@ -65,14 +65,14 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.getInventoryItemDataMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.getInventoryItemData, err = makers.getInventoryItemDataMaker(egCtx, &cfg.Streams.GetInventoryItemData, env)
+			functions.getInventoryItemData, err = makers.getInventoryItemDataMaker(egCtx, &cfg.Streams.GetInventoryItemData, runtime.StreamMakerEnvironment(env, &cfg.Streams.GetInventoryItemData))
 			return err
 		})
 	}
 	if makers.mapInventoryItemErrorMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.mapInventoryItemError, err = makers.mapInventoryItemErrorMaker(egCtx, &cfg.Streams.MapInventoryItemError, env)
+			functions.mapInventoryItemError, err = makers.mapInventoryItemErrorMaker(egCtx, &cfg.Streams.MapInventoryItemError, runtime.StreamMakerEnvironment(env, &cfg.Streams.MapInventoryItemError))
 			return err
 		})
 	}
@@ -80,7 +80,7 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.processInventoryItemMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.processInventoryItem, err = makers.processInventoryItemMaker(egCtx, &cfg.Endpoints.ProcessOrderItem, env)
+			functions.processInventoryItem, err = makers.processInventoryItemMaker(egCtx, &cfg.Endpoints.ProcessOrderItem, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.ProcessOrderItem))
 			return err
 		})
 	}
