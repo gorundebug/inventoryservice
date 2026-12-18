@@ -360,7 +360,7 @@ func MakeConfig() *Config {
 				ValueType:           "OrderItemResult",
 				FunctionPackage:     "inventoryItem",
 				FunctionName:        "GetInventoryItemError",
-				FunctionDescription: "When inventory processing fails, return an OUT_OF_STOCK result with no available quantity.\nPreserve the order and item identity and requested quantity, and record the failure.\n",
+				FunctionDescription: "When inventory processing fails, return an OUT_OF_STOCK result with the available quantity reported by the inventory check.\nPreserve the order and item identity, requested quantity, unit price, and failure message.\n",
 			},
 
 			MergeInventoryResult: cfg.MergeStreamConfig{
@@ -427,17 +427,14 @@ func MakeConfig() *Config {
 				From: getInventoryItemDataStreamID,
 				To:   mergeInventoryResultStreamID,
 				CallSemantics: &cfg.CallSemanticsGroup{
-					ParallelCall: &cfg.ParallelCallSemanticsConfig{},
+					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
 				},
 			},
 			ProcessInventoryItemToGetInventoryItemData: cfg.LinkConfig{
 				From: processInventoryItemStreamID,
 				To:   getInventoryItemDataStreamID,
 				CallSemantics: &cfg.CallSemanticsGroup{
-					PriorityTaskPool: &cfg.PriorityTaskPoolCallSemanticsConfig{
-						PoolName: "Inventory Priority Workers",
-						Priority: 10,
-					},
+					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
 				},
 			},
 		},

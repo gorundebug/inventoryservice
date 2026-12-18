@@ -43,7 +43,10 @@ func (f *GetInventoryItemData) Process(ctx context.Context, _ runtime.Stream, va
 	if ok {
 		available = stock.Load()
 	}
-	rout.Out(ctx, &inventorytypes.InventoryFailure{Item: value, AvailableQty: int(available)})
+	rout.Out(ctx, &inventorytypes.InventoryFailure{
+		Item:         value,
+		AvailableQty: int(available),
+	})
 }
 
 // MakeGetInventoryItemData is instantiated once at application startup via its maker function.

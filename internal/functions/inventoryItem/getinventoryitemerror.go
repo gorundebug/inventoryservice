@@ -20,10 +20,15 @@ type GetInventoryItemError struct{}
 func (f *GetInventoryItemError) Map(ctx context.Context, _ runtime.Stream, value *inventorytypes.InventoryFailure, out runtime.Collect[*types.OrderItemResult]) {
 	item := value.Item
 	out.Out(ctx, &types.OrderItemResult{
-		OrderID: item.OrderID, ItemID: item.ItemID, SKU: item.SKU,
-		RequestedQty: item.Quantity, AvailableQty: value.AvailableQty,
-		Reserved: false, Status: "OUT_OF_STOCK", UnitPrice: item.UnitPrice,
-		Error: "inventory is out of stock",
+		OrderID:      item.OrderID,
+		ItemID:       item.ItemID,
+		SKU:          item.SKU,
+		RequestedQty: item.Quantity,
+		AvailableQty: value.AvailableQty,
+		Reserved:     false,
+		Status:       "OUT_OF_STOCK",
+		UnitPrice:    item.UnitPrice,
+		Error:        "inventory is out of stock",
 	})
 
 }

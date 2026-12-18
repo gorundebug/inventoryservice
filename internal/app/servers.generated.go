@@ -50,11 +50,11 @@ func (servers *serviceServers) start(ctx context.Context, s *Service) error {
 		}
 	}
 	if servers.httpServer != nil {
-		servers.httpServerDone = make(chan struct{})
 		ln, err := net.Listen("tcp", servers.httpServer.Addr)
 		if err != nil {
-			return fmt.Errorf("failed to listen http port: %v", err)
+			return fmt.Errorf("failed to listen http port: %w", err)
 		}
+		servers.httpServerDone = make(chan struct{})
 		go func() {
 			s.Log().Info(ctx, "HTTP server listening", log.Any("addr", servers.httpServer.Addr))
 			if err := servers.httpServer.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -67,7 +67,7 @@ func (servers *serviceServers) start(ctx context.Context, s *Service) error {
 	svcCfg := s.ServiceConfig()
 	inventoryServiceGrpcListener, err = net.Listen("tcp", fmt.Sprintf("%s:%d", svcCfg.GrpcHost, svcCfg.GrpcPort))
 	if err != nil {
-		return fmt.Errorf("failed to listen gRPC port: %v", err)
+		return fmt.Errorf("failed to listen gRPC port: %w", err)
 	}
 	inventoryserviceapi.RegisterInventoryServiceApiServer(servers.grpcServer, &InventoryServiceApiGrpcService{service: s})
 	go func() {
@@ -93,14 +93,18 @@ func (servers *serviceServers) stop(timeoutCtx context.Context, s *Service) {
 			if err := servers.httpServer.Shutdown(timeoutCtx); err != nil {
 				s.Log().Warn(timeoutCtx, "HTTP server shutdown", log.Err(err))
 			}
-			<-servers.httpServerDone
+			if servers.httpServerDone != nil {
+				<-servers.httpServerDone
+			}
 		}()
 	}
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		servers.grpcServer.GracefulStop()
-	}()
+	if servers.grpcServer != nil {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			servers.grpcServer.GracefulStop()
+		}()
+	}
 	go func() {
 		wg.Wait()
 		close(admissionDone)
@@ -111,7 +115,9 @@ func (servers *serviceServers) stop(timeoutCtx context.Context, s *Service) {
 		s.Log().Warn(timeoutCtx, "transport drain timed out", log.Err(timeoutCtx.Err()))
 		// GracefulStop has no context-aware overload. ForceStop is the
 		// documented bounded fallback after the shared shutdown deadline.
-		servers.grpcServer.Stop()
+		if servers.grpcServer != nil {
+			servers.grpcServer.Stop()
+		}
 	}
 
 }
