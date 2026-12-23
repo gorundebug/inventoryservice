@@ -90,6 +90,7 @@ services:
                     source: processInventoryItem
                     type: Process
                     valueType: orderItemResult
+                    visualStyle: admit
                 getInventoryItemError:
                     name: Get Inventory Item Error
                     source: getInventoryItemData
@@ -125,7 +126,7 @@ services:
         startupHandler: health/startup
         statusHandler: status
 settings:
-    moduleVersion: v0.2.203
+    moduleVersion: v0.2.204
     name: Example
     repoPath: github.com/gorundebug/goexample
 types:
