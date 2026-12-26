@@ -1,0 +1,5 @@
+services:
+  inventoryservice:
+    image: inventoryservice:${CHECK_TARGET:-test}
+    build:
+      target: ${CHECK_TARGET:-test}

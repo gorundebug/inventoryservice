@@ -80,7 +80,7 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.processInventoryItemMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.processInventoryItem, err = makers.processInventoryItemMaker(egCtx, &cfg.Endpoints.ProcessOrderItem, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.ProcessOrderItem))
+			functions.processInventoryItem, err = makers.processInventoryItemMaker(egCtx, &cfg.Endpoints.ProcessOrderItem, runtime.EndpointMakerEnvironment(env, &cfg.Streams.ProcessInventoryItem, &cfg.Endpoints.ProcessOrderItem))
 			return err
 		})
 	}
