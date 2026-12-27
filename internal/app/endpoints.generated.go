@@ -4,8 +4,9 @@ package app
 import (
 	"github.com/gorundebug/servicelib/runtime"
 
-	endpoint "github.com/gorundebug/inventoryservice/internal/functions/endpoint"
 	types "github.com/gorundebug/model_go/pkg/types"
+
+	endpoint "github.com/gorundebug/inventoryservice/internal/functions/endpoint"
 )
 
 type serviceHandlers struct {

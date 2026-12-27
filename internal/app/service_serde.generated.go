@@ -6,10 +6,11 @@ import (
 
 	runtimeserde "github.com/gorundebug/servicelib/runtime/serde"
 
-	serdes "github.com/gorundebug/inventoryservice/internal/serdes"
-	types2 "github.com/gorundebug/inventoryservice/internal/types"
 	serdes2 "github.com/gorundebug/model_go/pkg/serdes"
 	types "github.com/gorundebug/model_go/pkg/types"
+
+	serdes "github.com/gorundebug/inventoryservice/internal/serdes"
+	types2 "github.com/gorundebug/inventoryservice/internal/types"
 )
 
 func (s *Service) GetSerde(valueType reflect.Type) (runtimeserde.Serializer, error) {

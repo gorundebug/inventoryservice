@@ -2,15 +2,17 @@ package inventoryItem
 
 import (
 	"context"
-	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 	"sync/atomic"
+
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
 	"github.com/gorundebug/servicelib/transformation"
 
-	inventorytypes "github.com/gorundebug/inventoryservice/internal/types"
 	"github.com/gorundebug/model_go/pkg/types"
+
+	inventorytypes "github.com/gorundebug/inventoryservice/internal/types"
 )
 
 var _ transformation.ProcessFunction[*types.OrderItem, *types.OrderItemResult, *inventorytypes.InventoryFailure] = (*GetInventoryItemData)(nil)

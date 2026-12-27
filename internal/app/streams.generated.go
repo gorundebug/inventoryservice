@@ -7,9 +7,10 @@ import (
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/transformation"
 
+	types "github.com/gorundebug/model_go/pkg/types"
+
 	config "github.com/gorundebug/inventoryservice/internal/config"
 	types2 "github.com/gorundebug/inventoryservice/internal/types"
-	types "github.com/gorundebug/model_go/pkg/types"
 )
 
 type serviceStreams struct {

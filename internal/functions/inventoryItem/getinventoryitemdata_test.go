@@ -9,8 +9,9 @@ import (
 
 	"github.com/gorundebug/servicelib/runtime"
 
-	inventorytypes "github.com/gorundebug/inventoryservice/internal/types"
 	"github.com/gorundebug/model_go/pkg/types"
+
+	inventorytypes "github.com/gorundebug/inventoryservice/internal/types"
 )
 
 // Inventory reservations must not overdraw stock. Accepted reservations return the requested quantity;
