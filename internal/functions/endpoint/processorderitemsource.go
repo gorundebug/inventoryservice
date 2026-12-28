@@ -8,6 +8,7 @@ import (
 	datasourcegrpc "github.com/gorundebug/servicelib/datasource/grpc"
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
+	"github.com/gorundebug/servicelib/runtime/environment/log"
 
 	"github.com/gorundebug/inventory_service_api/pkg/generated/proto/inventoryserviceapi/processorderitem"
 	"github.com/gorundebug/model_go/pkg/types"
@@ -29,7 +30,12 @@ func MakeEndpointConsumerProcessOrderItemSource(stream runtime.TypedInputStream[
 type ProcessOrderItemSourceHandlerState struct {
 }
 
-// ProcessOrderItemSource
+// ProcessOrderItemSource has this behaviour:
+//
+// Reserve inventory for one order item using its order ID, item ID, SKU, and quantity.
+// Return the available quantity, reservation outcome, and status. The caller combines this response with the original
+// identity, requested quantity, and unit price.
+// If the inventory call fails, the caller returns a non-reserved PROCESSING_ERROR result with the failure message.
 type ProcessOrderItemSource struct{}
 
 func (ep *ProcessOrderItemSource) BeginRequest(ctx context.Context, _ datasourcegrpc.StreamContext[*types.OrderItem, *types.OrderItemResult, error]) (context.Context, ProcessOrderItemSourceHandlerState, error) {
@@ -45,11 +51,13 @@ func (ep *ProcessOrderItemSource) ConsumeMessage(ctx context.Context, sc datasou
 	}
 
 	resultCtx.SetResultCallback(req.ItemId, func(ctx context.Context, sc datasourcegrpc.StreamContext[*types.OrderItem, *types.OrderItemResult, error], _ ProcessOrderItemSourceHandlerState, value *types.OrderItemResult, sender datasourcegrpc.Sender[*types.OrderItemResult, *processorderitem.ProcessOrderItemResponse]) bool {
-		_ = sender.Send(ctx, &processorderitem.ProcessOrderItemResponse{
+		if err := sender.Send(ctx, &processorderitem.ProcessOrderItemResponse{
 			AvailableQty: int32(value.AvailableQty),
 			Reserved:     value.Reserved,
 			Status:       value.Status,
-		})
+		}); err != nil {
+			sc.Logger.Error(ctx, "failed to send order item response", log.Err(err))
+		}
 		return true
 	})
 

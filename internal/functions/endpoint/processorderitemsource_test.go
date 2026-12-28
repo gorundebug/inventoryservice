@@ -3,6 +3,8 @@ package endpoint
 import (
 	"context"
 	"errors"
+	"testing"
+
 	"github.com/gorundebug/inventory_service_api/pkg/generated/proto/inventoryserviceapi/processorderitem"
 	"github.com/gorundebug/model_go/pkg/types"
 	grpc "github.com/gorundebug/servicelib/datasource/grpc"
@@ -11,7 +13,6 @@ import (
 	"github.com/gorundebug/servicelib/runtime/environment"
 	"github.com/gorundebug/servicelib/runtime/environment/log"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 type mappingEnvironment struct{ environment.ServiceEnvironment }

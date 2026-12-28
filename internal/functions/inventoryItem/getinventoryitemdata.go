@@ -17,6 +17,13 @@ import (
 
 var _ transformation.ProcessFunction[*types.OrderItem, *types.OrderItemResult, *inventorytypes.InventoryFailure] = (*GetInventoryItemData)(nil)
 
+// GetInventoryItemData has this behaviour:
+//
+// Reserve the requested quantity without allowing concurrent orders to overdraw stock.
+// On success, return CONFIRMED with the requested quantity available. Otherwise return OUT_OF_STOCK with the current
+// available quantity.
+// Preserve the order and item identity, requested quantity, and unit price.
+// The example starts with SKU-001: 100, SKU-002: 50, and SKU-003: 25.
 type GetInventoryItemData struct {
 	stock map[string]*atomic.Int64
 }

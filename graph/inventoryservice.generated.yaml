@@ -99,7 +99,7 @@ services:
                 mapInventoryItemError:
                     functionDescription: |
                         When inventory processing fails, return an OUT_OF_STOCK result with the available quantity reported by the inventory check.
-                        Preserve the order and item identity, requested quantity, unit price, and failure message.
+                        Preserve the order and item identity, requested quantity and unit price, and add the message that inventory is out of stock.
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: GetInventoryItemError
@@ -126,7 +126,7 @@ services:
         startupHandler: health/startup
         statusHandler: status
 settings:
-    moduleVersion: v0.2.215
+    moduleVersion: v0.2.216
     name: Example
     repoPath: github.com/gorundebug/goexample
 types:

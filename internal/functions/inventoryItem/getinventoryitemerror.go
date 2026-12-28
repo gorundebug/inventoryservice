@@ -16,7 +16,12 @@ import (
 
 var _ transformation.MapFunction[*inventorytypes.InventoryFailure, *types.OrderItemResult] = (*GetInventoryItemError)(nil)
 
-// GetInventoryItemError
+// GetInventoryItemError has this behaviour:
+//
+// When inventory processing fails, return an OUT_OF_STOCK result with the available quantity reported by the
+// inventory check.
+// Preserve the order and item identity, requested quantity and unit price, and add the message that inventory is out
+// of stock.
 type GetInventoryItemError struct{}
 
 func (f *GetInventoryItemError) Map(ctx context.Context, _ runtime.Stream, value *inventorytypes.InventoryFailure, out runtime.Collect[*types.OrderItemResult]) {
@@ -32,7 +37,6 @@ func (f *GetInventoryItemError) Map(ctx context.Context, _ runtime.Stream, value
 		UnitPrice:    item.UnitPrice,
 		Error:        "inventory is out of stock",
 	})
-
 }
 
 // GetInventoryItemErrorDependencies contains application-owned dependencies for this maker.

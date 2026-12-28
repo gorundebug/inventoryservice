@@ -361,7 +361,7 @@ func MakeConfig() *Config {
 				ValueType:           "OrderItemResult",
 				FunctionPackage:     "inventoryItem",
 				FunctionName:        "GetInventoryItemError",
-				FunctionDescription: "When inventory processing fails, return an OUT_OF_STOCK result with the available quantity reported by the inventory check.\nPreserve the order and item identity, requested quantity, unit price, and failure message.\n",
+				FunctionDescription: "When inventory processing fails, return an OUT_OF_STOCK result with the available quantity reported by the inventory check.\nPreserve the order and item identity, requested quantity and unit price, and add the message that inventory is out of stock.\n",
 			},
 
 			MergeInventoryResult: cfg.MergeStreamConfig{

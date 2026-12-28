@@ -13,8 +13,8 @@ import (
 	inventorytypes "github.com/gorundebug/inventoryservice/internal/types"
 )
 
-// When inventory processing fails, return an OUT_OF_STOCK result with no available quantity. Preserve the order and
-// item identity and requested quantity, and record the failure.
+// When inventory processing fails, return an OUT_OF_STOCK result with the available quantity
+// reported by the inventory check. Preserve the order and item identity, requested quantity, unit price and failure.
 
 func TestGetInventoryItemError_Map(t *testing.T) {
 	f := &GetInventoryItemError{}
