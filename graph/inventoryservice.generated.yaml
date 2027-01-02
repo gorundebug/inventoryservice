@@ -1,5 +1,5 @@
 dataConnectors:
-    inventoryServiceApi:
+    inventoryServiceAPI:
         address: dns:///localhost:9202
         connectionsCount: 1
         endpoints:
@@ -59,11 +59,11 @@ services:
         httpPort: 9092
         kubernetesWorkloadType: Deployment
         links:
-            link1:
+            getInventoryItemData_mergeInventoryResult:
                 callSemantics: FunctionCall
                 from: getInventoryItemData
                 to: mergeInventoryResult
-            link2:
+            processInventoryItem_getInventoryItemData:
                 callSemantics: FunctionCall
                 from: processInventoryItem
                 poolName: Inventory Priority Workers
@@ -126,7 +126,7 @@ services:
         startupHandler: health/startup
         statusHandler: status
 settings:
-    moduleVersion: v0.2.221
+    moduleVersion: v0.2.222
     name: Example
     repoPath: github.com/gorundebug/goexample
 types:
